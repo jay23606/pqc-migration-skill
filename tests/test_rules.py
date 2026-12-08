@@ -32,6 +32,18 @@ class TestRules(unittest.TestCase):
             got_neg = {f["rule"] for f in findings_neg}
             self.assertNotIn(rid, got_neg, f"neg/ fixture for {rid} unexpectedly triggered {rid}")
 
+    def test_ecc_keygen_matches_java_edwards_keypairgenerator(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "Ed.java"), "w", encoding="utf-8") as fh:
+                fh.write('KeyPairGenerator.getInstance("Ed25519");\n'
+                         'KeyPairGenerator.getInstance("EdDSA");\n'
+                         'KeyPairGenerator.getInstance("Ed448");\n')
+            findings, _ = scan_repo.scan(tmp, [])
+            hits = [f for f in findings if f["rule"] == "ecc-keygen"]
+            lines = sorted(ln for f in hits for ln in f.get("lines", []))
+            self.assertEqual(lines, [1, 2, 3], f"Ed25519/EdDSA/Ed448 KeyPairGenerator not flagged as ecc-keygen; got {findings}")
+
     def test_old_runtime_matches_from_with_platform_flag(self):
         import tempfile
         cases = (
