@@ -217,13 +217,18 @@ def match_pqcignore(rel_posix: str, name: str, rules):
 
 def classify_path(rel: str) -> str:
     """Classify relative path into vendored, tests, docs, infra, or src."""
+    raw_base = rel.replace("\\", "/").split("/")[-1]
     p = rel.replace("\\", "/").lower()
     parts = p.split("/")
     base = parts[-1]
     if any(seg in ("vendor", "node_modules", "third_party") for seg in parts[:-1]):
         return "vendored"
+    # Java/C# suffixes are matched case-sensitively on the original name so that
+    # e.g. Latest.java, Contest.java and Contests.cs are not treated as tests.
     if (any(seg in ("test", "tests", "__tests__", "spec", "fixtures", "testdata") for seg in parts[:-1])
-            or base.endswith(("_test.go", ".test.js", ".test.ts", ".spec.js", ".spec.ts"))
+            or base.endswith(("_test.go", "_test.py", ".test.js", ".test.ts", ".test.tsx",
+                              ".spec.js", ".spec.ts", ".spec.tsx"))
+            or raw_base.endswith(("Test.java", "Tests.java", "Tests.cs"))
             or base.startswith("test_")):
         return "tests"
     if (any(seg in ("doc", "docs", "rfcs", "examples", "migrations") for seg in parts[:-1])
