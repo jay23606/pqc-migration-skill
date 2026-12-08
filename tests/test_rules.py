@@ -32,6 +32,21 @@ class TestRules(unittest.TestCase):
             got_neg = {f["rule"] for f in findings_neg}
             self.assertNotIn(rid, got_neg, f"neg/ fixture for {rid} unexpectedly triggered {rid}")
 
+    def test_dotnet_tls12_and_rsa_padding_are_detected(self):
+        import tempfile
+        content = (
+            "using System.Security.Authentication;\n"
+            "var p = SslProtocols.Tls12;\n"
+            "var ct = rsaKey.Encrypt(data, RSAEncryptionPadding.OaepSHA256);\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "Tls.cs"), "w", encoding="utf-8") as fh:
+                fh.write(content)
+            findings, _ = scan_repo.scan(tmp, [])
+            got = {f["rule"] for f in findings}
+        self.assertIn("tls-protocols", got, f".NET SslProtocols.Tls12 not flagged; got {got}")
+        self.assertIn("rsa-encrypt", got, f".NET RSAEncryptionPadding not flagged; got {got}")
+
     def test_old_runtime_matches_from_with_platform_flag(self):
         import tempfile
         cases = (
