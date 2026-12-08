@@ -32,6 +32,23 @@ class TestRules(unittest.TestCase):
             got_neg = {f["rule"] for f in findings_neg}
             self.assertNotIn(rid, got_neg, f"neg/ fixture for {rid} unexpectedly triggered {rid}")
 
+    def test_old_runtime_matches_from_with_platform_flag(self):
+        import tempfile
+        cases = (
+            ("FROM --platform=linux/amd64 python:3.11-slim\n", True),
+            ("FROM --platform=linux/amd64 python:3.13-slim\n", False),
+        )
+        for content, expect in cases:
+            with tempfile.TemporaryDirectory() as tmp:
+                with open(os.path.join(tmp, "Dockerfile"), "w", encoding="utf-8") as fh:
+                    fh.write(content)
+                findings, _ = scan_repo.scan(tmp, [])
+                got = {f["rule"] for f in findings}
+                if expect:
+                    self.assertIn("old-runtime", got, f"--platform FROM not flagged; got {got}")
+                else:
+                    self.assertNotIn("old-runtime", got, f"--platform FROM wrongly flagged; got {got}")
+
 
 if __name__ == "__main__":
     unittest.main()
