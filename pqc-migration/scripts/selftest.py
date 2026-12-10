@@ -29,7 +29,10 @@ CASES = [
     ("java/Keys.java", 'KeyPairGenerator.getInstance("RSA");\nSignature.getInstance("SHA256withRSA");\n'
                        'KeyAgreement.getInstance("ECDH");\n',
      {"rsa-keygen", "rsa-sign", "kex-ecdh"}, set()),
-    ("cs/Keys.cs", 'var r = new RSACryptoServiceProvider(2048);\n', {"rsa-keygen"}, set()),
+    ("go/verify.go", 'err := rsa.VerifyPKCS1v15(pub, crypto.SHA256, hashed, sig)\n'
+                     'err2 := rsa.VerifyPSS(pub, crypto.SHA256, hashed, sig, nil)\n',
+     {"rsa-sign"}, set()),
+    ("cs/Keys.cs",'var r = new RSACryptoServiceProvider(2048);\n', {"rsa-keygen"}, set()),
     ("php/enc.php", 'openssl_public_encrypt($d, $out, $pub);\n', {"rsa-encrypt"}, set()),
     ("rb/keys.rb", 'key = OpenSSL::PKey::RSA.new(2048)\nct = key.public_encrypt(data)\npt = key.private_decrypt(ct)\n',
      {"rsa-keygen", "rsa-encrypt"}, set()),
