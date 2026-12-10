@@ -32,6 +32,18 @@ class TestRules(unittest.TestCase):
             got_neg = {f["rule"] for f in findings_neg}
             self.assertNotIn(rid, got_neg, f"neg/ fixture for {rid} unexpectedly triggered {rid}")
 
+    def test_crypto_libs_scans_setup_py_and_setup_cfg(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "setup.py"), "w", encoding="utf-8") as fh:
+                fh.write('setup(install_requires=["cryptography>=41.0"])\n')
+            with open(os.path.join(tmp, "setup.cfg"), "w", encoding="utf-8") as fh:
+                fh.write("[options]\ninstall_requires =\n    pyjwt>=2.8\n")
+            findings, _ = scan_repo.scan(tmp, [])
+            got = {f["file"] for f in findings if f["rule"] == "crypto-libs"}
+            self.assertIn("setup.py", got, f"setup.py not scanned for crypto-libs; got {got}")
+            self.assertIn("setup.cfg", got, f"setup.cfg not scanned for crypto-libs; got {got}")
+
     def test_old_runtime_matches_from_with_platform_flag(self):
         import tempfile
         cases = (
