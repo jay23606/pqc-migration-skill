@@ -63,7 +63,7 @@ RULES = [
 
     # ---- Encryption with asymmetric keys (HNDL) ----
     ("rsa-encrypt", "encryption", "HIGH",
-     r"(\bpublicEncrypt|\bprivateDecrypt|RSA/ECB|RSA/NONE|Cipher\.getInstance\(\s*[\"']RSA|\bPKCS1_OAEP|\bPKCS1_v1_5|\bEncryptOAEP|\bDecryptOAEP|\bEncryptPKCS1v15|\bOAEPWith|\bRSA_public_encrypt|\bRSA_private_decrypt|\brsa\.encrypt|\brsa\.decrypt|\bJSEncrypt|RSA-OAEP|RSA1_5|RSA-OAEP-256|\bopenssl_public_encrypt|\bopenssl_private_decrypt|\.public_encrypt\b|\.private_decrypt\b|\bPkcs1v15Encrypt|Oaep::new)",
+     r"(\bpublicEncrypt|\bprivateDecrypt|RSA/ECB|RSA/NONE|Cipher\.getInstance\(\s*[\"']RSA|\bpadding\.OAEP\b|\bPKCS1_OAEP|\bPKCS1_v1_5|\bEncryptOAEP|\bDecryptOAEP|\bEncryptPKCS1v15|\bOAEPWith|\bRSA_public_encrypt|\bRSA_private_decrypt|\brsa\.encrypt|\brsa\.decrypt|\bJSEncrypt|RSA-OAEP|RSA1_5|RSA-OAEP-256|\bopenssl_public_encrypt|\bopenssl_private_decrypt|\.public_encrypt\b|\.private_decrypt\b|\bPkcs1v15Encrypt|Oaep::new)",
      "RSA used to encrypt data or wrap keys. Harvestable. Move to hybrid KEM (ML-KEM + AES-256-GCM, e.g. HPKE).", None),
     ("pgp-encrypt", "encryption", "HIGH",
      r"(\bopenpgp\.Encrypt|\bopenpgp\.ReadMessage|go-crypto/openpgp|\bopenpgpjs\b|\bPGPainless\b|org\.bouncycastle\.openpgp|\bpython-gnupg\b|\bgnupg\.GPG\b|\bgpg\s+(?:-e|--encrypt|-d|--decrypt)\b)",
@@ -82,7 +82,7 @@ RULES = [
      r"\b(RS256|RS384|RS512|PS256|PS384|PS512|ES256|ES384|ES512|EdDSA)\b",
      "JWT/JOSE signature algorithm. Short-lived auth tokens: lower urgency. Keep the algorithm configurable.", None),
     ("rsa-sign", "signature", "MEDIUM",
-     r"(SignPKCS1v15|SignPSS|SHA\d+withRSA|SHA\d+withECDSA|createSign\(|createVerify\(|RSA_sign|rsa\.sign|rsa\.verify|ssh-rsa|ecdsa-sha2)",
+     r"(SignPKCS1v15|SignPSS|\bpadding\.PSS\b|SHA\d+withRSA|SHA\d+withECDSA|createSign\(|createVerify\(|RSA_sign|rsa\.sign|rsa\.verify|ssh-rsa|ecdsa-sha2)",
      "Classical signing/verification. Long-lived signatures (code, firmware, documents) are higher priority.", None),
     ("codesign", "signature", "MEDIUM",
      r"(gpg\s+(?:--(?:sign|detach-sign|clearsign)|-s\b)|cosign\s+sign|signtool|jarsigner|codesign\s|minisign|openssl\s+dgst\s+-sign)",

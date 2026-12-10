@@ -49,6 +49,37 @@ class TestRules(unittest.TestCase):
                 else:
                     self.assertNotIn("old-runtime", got, f"--platform FROM wrongly flagged; got {got}")
 
+    def test_cryptography_padding_oaep_and_pss_flagged_for_any_variable(self):
+        import tempfile
+        content = (
+            "from cryptography.hazmat.primitives.asymmetric import padding\n"
+            'ct = pub_key.encrypt(b"hi", padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))\n'
+            'sig = priv_key.sign(b"hi", padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.MAX_LENGTH), hashes.SHA256())\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "pycrypto.py"), "w", encoding="utf-8") as fh:
+                fh.write(content)
+            findings, _ = scan_repo.scan(tmp, [])
+            got = {f["rule"] for f in findings}
+            self.assertIn("rsa-encrypt", got, f"padding.OAEP not flagged as rsa-encrypt; got {got}")
+            self.assertIn("rsa-sign", got, f"padding.PSS not flagged as rsa-sign; got {got}")
+
+    def test_commented_padding_oaep_is_downgraded_to_info(self):
+        import tempfile
+        content = (
+            "# ct = pub_key.encrypt(b'hi', padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "pycrypto.py"), "w", encoding="utf-8") as fh:
+                fh.write(content)
+            findings, _ = scan_repo.scan(tmp, [])
+            hits = [f for f in findings if f["rule"] == "rsa-encrypt"]
+            self.assertTrue(hits, "commented padding.OAEP produced no rsa-encrypt finding")
+            self.assertEqual(hits[0]["severity"], "INFO",
+                             f"commented padding.OAEP should be INFO, got {hits[0]['severity']}")
+            self.assertEqual(hits[0]["confidence"], "low",
+                             f"commented padding.OAEP should be low confidence, got {hits[0]['confidence']}")
+
 
 if __name__ == "__main__":
     unittest.main()
