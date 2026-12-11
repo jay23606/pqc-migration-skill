@@ -68,6 +68,16 @@ class TestRules(unittest.TestCase):
         crypto_rx.search(long_line)
         self.assertLess(time.monotonic() - t0, 0.2)
 
+    def test_php_openssl_sign_and_ec_keytype_are_flagged(self):
+        pos_cases = (
+            ("rsa-sign", "sign.php"),
+            ("ecc-keygen", "ec_keygen.php"),
+        )
+        for rid, name in pos_cases:
+            findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, rid, "pos"), [])
+            got = {f["rule"] for f in findings if f["file"] == name}
+            self.assertIn(rid, got, f"PHP fixture {name} not flagged as {rid}; got {got}")
+
     def test_rsa_sign_skips_public_key_lines(self):
         neg_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "rsa-sign", "neg"), [])
         pub_rules = [f["rule"] for f in neg_findings if f["file"] == "id_rsa.pub"]
