@@ -32,6 +32,16 @@ class TestRules(unittest.TestCase):
             got_neg = {f["rule"] for f in findings_neg}
             self.assertNotIn(rid, got_neg, f"neg/ fixture for {rid} unexpectedly triggered {rid}")
 
+    def test_kex_ecdh_flags_go_crypto_ecdh_curves(self):
+        import tempfile
+        src = 'package main\nimport "crypto/ecdh"\nfunc f() { _, _ = ecdh.P256().GenerateKey(nil) }\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "ecdh.go"), "w", encoding="utf-8") as fh:
+                fh.write(src)
+            findings, _ = scan_repo.scan(tmp, [])
+            got = {f["rule"] for f in findings}
+            self.assertIn("kex-ecdh", got, f"Go crypto/ecdh.P256() not flagged; got {got}")
+
     def test_old_runtime_matches_from_with_platform_flag(self):
         import tempfile
         cases = (

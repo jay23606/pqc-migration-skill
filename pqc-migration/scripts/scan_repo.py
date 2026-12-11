@@ -44,7 +44,7 @@ DOCKER_FILES = ["Dockerfile*", "docker-compose*.yml", "docker-compose*.yaml"]
 RULES = [
     # ---- Key exchange (HNDL: highest priority) ----
     ("kex-ecdh", "key-exchange", "HIGH",
-     r"\b(createECDH|createDiffieHellman|ECDH|ECDiffieHellman|X25519|x25519|dh\.generate_parameters|KeyAgreement\.getInstance)\b",
+     r"\b(createECDH|createDiffieHellman|ECDH|ECDiffieHellman|X25519|x25519|dh\.generate_parameters|KeyAgreement\.getInstance|ecdh\.(?:P256|P384|P521|X25519))\b",
      "Classical key agreement. Use a hybrid (X25519MLKEM768) or ML-KEM instead.", None),
     ("tls-groups", "key-exchange", "HIGH",
      r"(ssl_ecdh_curve|ssl_conf_command\s+Groups|SSLOpenSSLConfCmd\s+Groups|ecdhCurve|ecdh_curves|CurvePreferences|supported_groups|\bcurves\s+[A-Za-z0-9:_-]+)",
