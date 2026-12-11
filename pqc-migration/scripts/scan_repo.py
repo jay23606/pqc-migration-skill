@@ -75,7 +75,8 @@ RULES = [
      r"(rsa\.generate_private_key|RSA\.generate|rsa\.GenerateKey|generateKeyPair(Sync)?\(\s*[\"']rsa|KeyPairGenerator\.getInstance\(\s*[\"']RSA|openssl\s+genrsa|openssl\s+genpkey[^\n]*?-algorithm\s+(?i:RSA)\b|-newkey\s+rsa|rsa:\d{3,4}|ssh-keygen[^\n]*-t\s+rsa|NodeRSA|node-rsa|RSA_generate_key|RSACryptoServiceProvider|RSA\.Create|openssl_pkey_new|OpenSSL::PKey::RSA|RsaPrivateKey::new|RsaKeyPairGenerator)",
      "RSA key generation. Inventory what the key protects and plan a PQ replacement (see references).", None),
     ("ecc-keygen", "key-generation", "MEDIUM",
-     r"(ec\.generate_private_key|ecdsa\.GenerateKey|elliptic\.P(256|384|521)|KeyPairGenerator\.getInstance\(\s*[\"']EC|ed25519\.GenerateKey|Ed25519PrivateKey|generateKeyPair(Sync)?\(\s*[\"'](ec|ed25519)|openssl\s+ecparam|openssl\s+genpkey[^\n]*?-algorithm\s+(?i:EC|ED25519|X25519)\b|ECDsa\.Create|p256::|p384::|SigningKey::random|ssh-keygen[^\n]*-t\s+(ecdsa|ed25519))",
+     r"(\bCrypto\.PublicKey\.ECC\b|\bfrom\s+Crypto\.PublicKey\s+import\s+ECC\b|"
+     r"ec\.generate_private_key|ecdsa\.GenerateKey|elliptic\.P(256|384|521)|KeyPairGenerator\.getInstance\(\s*[\"']EC|ed25519\.GenerateKey|Ed25519PrivateKey|generateKeyPair(Sync)?\(\s*[\"'](ec|ed25519)|openssl\s+ecparam|openssl\s+genpkey[^\n]*?-algorithm\s+(?i:EC|ED25519|X25519)\b|ECDsa\.Create|p256::|p384::|SigningKey::random|ssh-keygen[^\n]*-t\s+(ecdsa|ed25519))",
      "Elliptic-curve keys are also broken by Shor's algorithm. Treat like RSA.", None),
 
     # ---- Signatures ----
@@ -613,7 +614,7 @@ def main():
                     help="cap hits shown per rule in --full markdown (default: unlimited)")
     ap.add_argument("--exclude", action="append", default=[], help="glob to skip (repeatable)")
     ap.add_argument("--ignore-file", help="path to .pqcignore file (default: <repo>/.pqcignore)")
-    ap.add_argument("--fail-on", choices=["HIGH", "MEDIUM", "LOW"],
+    ap.add_argument("--fail-on", type=str.upper, choices=["HIGH", "MEDIUM", "LOW"],
                     help="exit 1 if any finding at or above this severity (for CI)")
     args = ap.parse_args()
 
