@@ -68,6 +68,27 @@ class TestRules(unittest.TestCase):
         crypto_rx.search(long_line)
         self.assertLess(time.monotonic() - t0, 0.2)
 
+    def test_rsa_sign_matches_pycryptodome_signature_modules(self):
+        import tempfile
+        cases = (
+            ("from Crypto.Signature import pkcs1_15\nsig = pkcs1_15.new(key).sign(h)\n", True),
+            ("from Crypto.Signature import pss\nsig = pss.new(key).sign(h)\n", True),
+            ("from Crypto.Signature import pkcs1_15, pss\n", True),
+            ("import Crypto.Signature.pkcs1_15\n", True),
+            ("from Crypto.Hash import SHA256\n", False),
+            ("from Crypto.Signature import PKCS1_v1_5\npss = make_pss_config()\n", False),
+        )
+        for content, expect in cases:
+            with tempfile.TemporaryDirectory() as tmp:
+                with open(os.path.join(tmp, "sign.py"), "w", encoding="utf-8") as fh:
+                    fh.write(content)
+                findings, _ = scan_repo.scan(tmp, [])
+                got = {f["rule"] for f in findings}
+                if expect:
+                    self.assertIn("rsa-sign", got, f"pycryptodome signature module not flagged as rsa-sign: {content!r}; got {got}")
+                else:
+                    self.assertNotIn("rsa-sign", got, f"unexpected rsa-sign for: {content!r}; got {got}")
+
     def test_rsa_sign_skips_public_key_lines(self):
         neg_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "rsa-sign", "neg"), [])
         pub_rules = [f["rule"] for f in neg_findings if f["file"] == "id_rsa.pub"]
