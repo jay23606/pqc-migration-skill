@@ -49,6 +49,25 @@ class TestRules(unittest.TestCase):
                 else:
                     self.assertNotIn("old-runtime", got, f"--platform FROM wrongly flagged; got {got}")
 
+    def test_tls_protocols_matches_rustls_tls12_unless_tls13(self):
+        import tempfile
+        cases = (
+            ("let vers = &[&rustls::version::TLS12];\n", True),
+            ("let vers = &[&rustls::version::TLS11];\n", True),
+            ("let vers = &[&rustls::version::TLS10];\n", True),
+            ("let vers = &[&rustls::version::TLS13];\n", False),
+        )
+        for content, expect in cases:
+            with tempfile.TemporaryDirectory() as tmp:
+                with open(os.path.join(tmp, "main.rs"), "w", encoding="utf-8") as fh:
+                    fh.write(content)
+                findings, _ = scan_repo.scan(tmp, [])
+                got = {f["rule"] for f in findings}
+                if expect:
+                    self.assertIn("tls-protocols", got, f"rustls TLS1.x not flagged: {content!r}; got {got}")
+                else:
+                    self.assertNotIn("tls-protocols", got, f"rustls TLS1.3 wrongly flagged: {content!r}; got {got}")
+
     def test_crypto_libs_rust_node_and_no_redos(self):
         import time
         pos_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "crypto-libs", "pos"), [])
