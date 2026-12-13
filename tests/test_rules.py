@@ -68,6 +68,21 @@ class TestRules(unittest.TestCase):
         crypto_rx.search(long_line)
         self.assertLess(time.monotonic() - t0, 0.2)
 
+    def test_ecc_keygen_matches_java_ecgenparameterspec(self):
+        import tempfile
+        content = 'ECGenParameterSpec spec = new ECGenParameterSpec("secp256r1");\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "Keys.java"), "w", encoding="utf-8") as fh:
+                fh.write(content)
+            findings, _ = scan_repo.scan(tmp, [])
+            got = {f["rule"] for f in findings}
+            self.assertIn("ecc-keygen", got, f"ECGenParameterSpec not flagged as ecc-keygen; got {got}")
+
+        pos_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "ecc-keygen", "pos"), [])
+        self.assertIn("ECGenSpec.java", {f["file"] for f in pos_findings if f["rule"] == "ecc-keygen"})
+        neg_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "ecc-keygen", "neg"), [])
+        self.assertNotIn("ECPublicSpec.java", {f["file"] for f in neg_findings if f["rule"] == "ecc-keygen"})
+
     def test_rsa_sign_skips_public_key_lines(self):
         neg_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "rsa-sign", "neg"), [])
         pub_rules = [f["rule"] for f in neg_findings if f["file"] == "id_rsa.pub"]
