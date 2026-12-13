@@ -49,6 +49,26 @@ class TestRules(unittest.TestCase):
                 else:
                     self.assertNotIn("old-runtime", got, f"--platform FROM wrongly flagged; got {got}")
 
+    def test_old_runtime_flags_eol_ruby_and_php_images(self):
+        import tempfile
+        cases = (
+            ("FROM ruby:2.7-alpine\n", True),
+            ("FROM php:7.4-fpm\n", True),
+            ("FROM --platform=linux/amd64 php:7.4-fpm\n", True),
+            ("FROM ruby:3.3\n", False),
+            ("FROM php:8.3-fpm\n", False),
+        )
+        for content, expect in cases:
+            with tempfile.TemporaryDirectory() as tmp:
+                with open(os.path.join(tmp, "Dockerfile"), "w", encoding="utf-8") as fh:
+                    fh.write(content)
+                findings, _ = scan_repo.scan(tmp, [])
+                got = {f["rule"] for f in findings}
+                if expect:
+                    self.assertIn("old-runtime", got, f"EOL ruby/php image not flagged for {content!r}; got {got}")
+                else:
+                    self.assertNotIn("old-runtime", got, f"supported ruby/php image wrongly flagged for {content!r}; got {got}")
+
     def test_crypto_libs_rust_node_and_no_redos(self):
         import time
         pos_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "crypto-libs", "pos"), [])
