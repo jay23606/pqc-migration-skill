@@ -68,6 +68,18 @@ class TestRules(unittest.TestCase):
         crypto_rx.search(long_line)
         self.assertLess(time.monotonic() - t0, 0.2)
 
+    def test_rsa_sign_detects_go_ecdsa_and_ed25519_calls(self):
+        pos_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "rsa-sign", "pos"), [])
+        lines = sorted(
+            ln for f in pos_findings if f["rule"] == "rsa-sign" and f["file"] == "ecdsa_ed25519.go"
+            for ln in f["lines"]
+        )
+        self.assertEqual(lines, [10, 13, 15, 19, 21],
+                         f"rsa-sign missed Go ecdsa/ed25519 sign or verify calls; flagged lines {lines}")
+
+        neg_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "rsa-sign", "neg"), [])
+        self.assertNotIn("builder_sign.go", [f["file"] for f in neg_findings if f["rule"] == "rsa-sign"])
+
     def test_rsa_sign_skips_public_key_lines(self):
         neg_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "rsa-sign", "neg"), [])
         pub_rules = [f["rule"] for f in neg_findings if f["file"] == "id_rsa.pub"]
