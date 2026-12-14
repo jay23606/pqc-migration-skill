@@ -76,6 +76,15 @@ class TestRules(unittest.TestCase):
         neg_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "kex-ecdh", "neg"), [])
         self.assertNotIn("kem.rs", [f["file"] for f in neg_findings if f["rule"] == "kex-ecdh"])
 
+    def test_kex_ecdh_matches_node_diffie_hellman(self):
+        pos_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "kex-ecdh", "pos"), [])
+        js_lines = sorted(n for f in pos_findings
+                          if f["file"] == "dh_node.js" and f["rule"] == "kex-ecdh" for n in f["lines"])
+        self.assertEqual(js_lines, [3, 4],
+                         f"crypto.createDiffieHellman / crypto.diffieHellman not flagged; dh_node.js got lines {js_lines}")
+        neg_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "kex-ecdh", "neg"), [])
+        self.assertNotIn("hash_node.js", [f["file"] for f in neg_findings if f["rule"] == "kex-ecdh"])
+
     def test_rsa_sign_skips_public_key_lines(self):
         neg_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "rsa-sign", "neg"), [])
         for fn in ("id_rsa.pub", "id_ecdsa.pub"):
