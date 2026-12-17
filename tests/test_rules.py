@@ -111,6 +111,12 @@ class TestRules(unittest.TestCase):
         cs_neg, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "codesign", "neg"), [])
         self.assertNotIn("codesign", [f["rule"] for f in cs_neg if f["file"] == "cosign_verify.sh"])
 
+    def test_rsa_sign_matches_pycryptodome_signature_modules(self):
+        pos_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "rsa-sign", "pos"), [])
+        self.assertIn("rsa-sign", [f["rule"] for f in pos_findings if f["file"] == "py_pycryptodome.py"])
+        neg_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "rsa-sign", "neg"), [])
+        self.assertNotIn("rsa-sign", [f["rule"] for f in neg_findings if f["file"] == "py_pycryptodome_hash.py"])
+
     def test_ecc_keygen_matches_ruby_openssl_constructors(self):
         pos_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "ecc-keygen", "pos"), [])
         ruby = next(f for f in pos_findings if f["rule"] == "ecc-keygen" and f["file"] == "openssl.rb")
@@ -119,6 +125,36 @@ class TestRules(unittest.TestCase):
         neg_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "ecc-keygen", "neg"), [])
         ruby_rules = [f["rule"] for f in neg_findings if f["file"] == "openssl.rb"]
         self.assertNotIn("ecc-keygen", ruby_rules)
+
+    def test_csharp_tls_and_rsa_padding(self):
+        tls_pos, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "tls-protocols", "pos"), [])
+        self.assertIn("tls-protocols", [f["rule"] for f in tls_pos if f["file"] == "TlsConfig.cs"])
+        tls_neg, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "tls-protocols", "neg"), [])
+        self.assertNotIn("tls-protocols", [f["rule"] for f in tls_neg if f["file"] == "Tls13Only.cs"])
+        enc_pos, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "rsa-encrypt", "pos"), [])
+        self.assertIn("rsa-encrypt", [f["rule"] for f in enc_pos if f["file"] == "RsaPadding.cs"])
+        enc_neg, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "rsa-encrypt", "neg"), [])
+        self.assertNotIn("rsa-encrypt", [f["rule"] for f in enc_neg if f["file"] == "AesGcmOnly.cs"])
+
+    def test_java_edwards_keypair_generator(self):
+        pos_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "ecc-keygen", "pos"), [])
+        java = next(f for f in pos_findings if f["rule"] == "ecc-keygen" and f["file"] == "EdwardsKeys.java")
+        self.assertEqual(java["lines"], [5, 6, 7])
+        neg_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "ecc-keygen", "neg"), [])
+        self.assertNotIn("ecc-keygen", [f["rule"] for f in neg_findings if f["file"] == "MlDsaKeys.java"])
+
+    def test_old_runtime_matches_eol_ruby_and_php(self):
+        pos_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "old-runtime", "pos"), [])
+        by_file = {f["file"]: f for f in pos_findings if f["rule"] == "old-runtime"}
+        self.assertIn("Dockerfile.ruby", by_file)
+        self.assertEqual(by_file["Dockerfile.ruby"]["lines"], [1, 2])
+        self.assertIn("Dockerfile.php", by_file)
+        self.assertEqual(by_file["Dockerfile.php"]["lines"], [1, 2])
+
+        neg_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "old-runtime", "neg"), [])
+        neg_files = {f["file"] for f in neg_findings if f["rule"] == "old-runtime"}
+        self.assertNotIn("Dockerfile.ruby", neg_files)
+        self.assertNotIn("Dockerfile.php", neg_files)
 
 
 if __name__ == "__main__":

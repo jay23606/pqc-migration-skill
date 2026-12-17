@@ -85,7 +85,7 @@ python pqc-migration/scripts/check_tls.py https://example.com:443
 python pqc-migration/scripts/check_tls.py https://[::1]:443 --allow-private
 ```
 
-The scanner's `--json` and `--full` output modes are mutually exclusive. `--max-per-rule N` requires `--full` and a positive `N`; repeat `--exclude GLOB` to skip paths (a leading `./` is accepted). It skips common generated caches (`.pytest_cache`, `.mypy_cache`, `.ruff_cache`) and lockfiles such as `uv.lock`. Old-runtime findings include Node.js 6–20 and Go 1.0–1.23 container image tags.
+The scanner's `--json` and `--full` output modes are mutually exclusive. `--max-per-rule N` requires `--full` and a positive `N`; repeat `--exclude GLOB` to skip paths (a leading `./` is accepted). It skips common generated caches (`.pytest_cache`, `.mypy_cache`, `.ruff_cache`) and lockfiles such as `uv.lock`. Old-runtime findings include Node.js 6–20, Go 1.0–1.23, Ruby 2, and PHP 7 container image tags.
 
 IPv6 targets must be bracketed, for example `[::1]` or `https://[::1]:443`. Bare IPv6 targets return a usage error with a bracketing hint.
 
@@ -176,6 +176,18 @@ Antigravity (`/pqc-migration`, `/pqc-scan`, `/pqc-tls`, `/pqc-expand`) has been 
 ## Contributing
 
 Fork the repository, branch from **`develop`**, and open all pull requests against **`develop`** (not `main`; `develop` is promoted to `main` for releases). Run `python tools/check.py` locally before pushing and see [CONTRIBUTING.md](CONTRIBUTING.md) for the full checklist.
+
+---
+
+## Star History
+
+<a href="https://www.star-history.com/?repos=sujalmallick%2Fpqc-migration-skill&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=sujalmallick/pqc-migration-skill&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=sujalmallick/pqc-migration-skill&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=sujalmallick/pqc-migration-skill&type=date&legend=top-left" />
+ </picture>
+</a>
 
 ---
 
