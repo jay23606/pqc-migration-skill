@@ -13,6 +13,23 @@ import scan_repo  # noqa: E402
 
 
 class TestRules(unittest.TestCase):
+    def test_rust_openssl_key_generation_is_detected(self):
+        import tempfile
+        cases = (
+            ("rsa.rs", "let rsa = openssl::rsa::Rsa::generate(2048)?;", "rsa-keygen"),
+            ("ecc.rs", "let ec = openssl::ec::EcKey::generate(curve)?;", "ecc-keygen"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            for filename, source, expected_rule in cases:
+                case_dir = os.path.join(tmp, expected_rule)
+                os.mkdir(case_dir)
+                with open(os.path.join(case_dir, filename), "w", encoding="utf-8") as fh:
+                    fh.write(source)
+                findings, _ = scan_repo.scan(case_dir, [])
+                got = {finding["rule"] for finding in findings}
+                self.assertIn(expected_rule, got,
+                              f"Rust OpenSSL key generation did not trigger rsa-keygen/ecc-keygen; got {got}")
+
     def test_every_rule_has_pos_and_neg_fixtures(self):
         for rid, _, _, _, _, _ in scan_repo.RULES:
             pos_dir = os.path.join(FIXTURES_DIR, rid, "pos")
