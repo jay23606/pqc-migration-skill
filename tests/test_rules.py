@@ -97,6 +97,10 @@ class TestRules(unittest.TestCase):
         ed_rules = [f["rule"] for f in sign_pos if f["file"] == "Ed.java"]
         self.assertIn("rsa-sign", ed_rules,
                       f"Signature.getInstance(\"Ed25519\") not flagged as rsa-sign; Ed.java got {ed_rules}")
+        neg_findings, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "rsa-sign", "neg"), [])
+        keygen_rules = [f["rule"] for f in neg_findings if f["file"] == "KeyGen.java"]
+        self.assertNotIn("rsa-sign", keygen_rules,
+                         f"KeyPairGenerator.getInstance(\"Ed25519\") wrongly flagged as rsa-sign; got {keygen_rules}")
 
     def test_python_padding_oaep_pss_and_cosign_attest(self):
         enc_pos, _ = scan_repo.scan(os.path.join(FIXTURES_DIR, "rsa-encrypt", "pos"), [])
